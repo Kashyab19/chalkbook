@@ -5,6 +5,8 @@ export type SetLog = {
   failed?: boolean;
   /** A brief, optional observation recorded immediately after this set. */
   note?: string;
+  /** Ties a set to a voice or chat log so that entry can be undone. */
+  chatEntryId?: string;
 };
 export type InteractionMetrics = {
   clicks: number;

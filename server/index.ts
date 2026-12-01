@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   createServer,
   type IncomingMessage,
@@ -8,7 +9,9 @@ import { createReadStream } from 'node:fs';
 import { createGzip } from 'node:zlib';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { handleChatNode, isChatRoute } from '../lib/chat-log-http';
 import { authenticate, login, logout } from './auth';
+import { createChatRepository } from './chat-repository';
 import { database, readNotebook, writeOperation } from './postgres';
 import { validateAction, type Operation } from '../lib/operations';
 import { handleRestPush, startRestPush } from './rest-push';
@@ -40,6 +43,7 @@ function sameOrigin(req: IncomingMessage) {
     origin === `http://${req.headers.host}`
   );
 }
+const chatRepository = createChatRepository();
 const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
@@ -55,6 +59,26 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/api/health') {
       await database().query('SELECT 1 FROM identity.accounts LIMIT 1');
       json(res, { ok: true });
+      return;
+    }
+    // Bearer chat logging is for Siri and MCP clients, which do not send the
+    // app Origin. Cookie sync below still requires a same-origin request.
+    const authorization = req.headers.authorization;
+    if (
+      isChatRoute(
+        req.method ?? 'GET',
+        url.pathname,
+        Array.isArray(authorization) ? authorization[0] : authorization,
+      )
+    ) {
+      await handleChatNode(req, res, {
+        token: process.env.CHALKBOOK_LOG_TOKEN,
+        timeZone: process.env.CHALKBOOK_LOG_TIMEZONE || 'America/Chicago',
+        username: process.env.CHALKBOOK_LOG_OWNER || undefined,
+        repository: chatRepository,
+        now: () => new Date(),
+        ids: () => randomUUID(),
+      });
       return;
     }
     if (url.pathname.startsWith('/api/')) {
