@@ -180,6 +180,11 @@ export function validSet(v: unknown): v is SetLog {
     typeof v.completed === 'boolean' &&
     (v.failed === undefined || typeof v.failed === 'boolean') &&
     (v.note === undefined || (typeof v.note === 'string' && v.note.length <= 1000)) &&
+    (v.chatEntryId === undefined ||
+      (typeof v.chatEntryId === 'string' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          v.chatEntryId,
+        ))) &&
     (!v.completed || v.failed === true || (num(v.weightKg, 0, 2000) && num(v.reps, 1, 500, true)))
   );
 }

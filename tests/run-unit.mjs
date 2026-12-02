@@ -28,6 +28,12 @@ for (const file of [
   'lib/rest-cue.ts',
   'lib/rest-alarm.ts',
   'lib/rest-push.ts',
+  'lib/chat-log.ts',
+  'lib/chat-log-sql.ts',
+  'lib/chat-log-auth.ts',
+  'lib/chat-log-service.ts',
+  'lib/chat-log-http.ts',
+  'lib/chat-mcp.ts',
   'tests/operations.test.ts',
   'tests/offline.test.ts',
   'tests/workout-sets.test.ts',
@@ -36,6 +42,8 @@ for (const file of [
   'tests/hot-path-latency.test.ts',
   'tests/rest-cue.test.ts',
   'tests/rest-alarm.test.ts',
+  'tests/chat-log.test.ts',
+  'tests/chat-log-http.test.ts',
 ]) {
   const source = rewrite(await readFile(file, 'utf8'));
   await writeFile(
@@ -60,10 +68,13 @@ const result = spawnSync(
     join(dir, 'tests/hot-path-latency.test.js'),
     join(dir, 'tests/rest-cue.test.js'),
     join(dir, 'tests/rest-alarm.test.js'),
+    join(dir, 'tests/chat-log.test.js'),
+    join(dir, 'tests/chat-log-http.test.js'),
     'tests/shell-assets.test.mjs',
     'tests/shell-cache.test.mjs',
     'tests/rest-push-sw.test.mjs',
     'tests/notebook-sql.test.mjs',
+    'tests/chat-log-mcp.test.mjs',
   ],
   { stdio: 'inherit' },
 );
